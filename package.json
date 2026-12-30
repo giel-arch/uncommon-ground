@@ -1,0 +1,11 @@
+{
+    "name": "uncommon-ground",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "node --test test/ground-logic.test.js",
+        "serve": "node scripts/serve.mjs",
+        "screenshot": "node scripts/screenshot.mjs"
+    }
+}

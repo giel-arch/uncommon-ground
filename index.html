@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Uncommon Ground — the rarest right answer wins</title>
+        <meta
+            name="description"
+            content="A daily rare-answer trivia game. Three open questions for everyone, a fixed panel of 60 neighbours, and a Pollinations marker. Rarer valid answers score more."
+        />
+        <meta name="theme-color" content="#143c31" />
+        <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+        <link rel="stylesheet" href="styles.css" />
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.54/dist/connect.js"
+        ></script>
+        <script type="module" src="app.js"></script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="./" aria-label="Uncommon Ground home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 64 64">
+                            <rect
+                                width="64"
+                                height="64"
+                                rx="14"
+                                fill="#143c31"
+                            />
+                            <g fill="#f4efe1">
+                                <circle cx="15" cy="15" r="3.4" />
+                                <circle cx="26" cy="15" r="3.4" />
+                                <circle cx="37" cy="15" r="3.4" />
+                                <circle cx="48" cy="15" r="3.4" />
+                                <circle cx="15" cy="26" r="3.4" />
+                                <circle cx="26" cy="26" r="3.4" />
+                                <circle cx="37" cy="26" r="3.4" />
+                                <circle cx="48" cy="26" r="3.4" />
+                                <circle cx="15" cy="37" r="3.4" />
+                                <circle cx="26" cy="37" r="3.4" />
+                                <circle cx="37" cy="37" r="3.4" />
+                                <circle cx="48" cy="37" r="3.4" />
+                                <circle cx="15" cy="48" r="3.4" />
+                                <circle cx="26" cy="48" r="3.4" />
+                                <circle cx="37" cy="48" r="3.4" />
+                                <circle cx="48" cy="48" r="3.4" />
+                            </g>
+                            <circle cx="37" cy="26" r="6.4" fill="#e4573d" />
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <strong>Uncommon Ground</strong>
+                        <small>Daily rare-answer trivia</small>
+                    </span>
+                </a>
+
+                <div class="connect-wrap">
+                    <polli-connect
+                        id="connect"
+                        budget="1"
+                        expiry="7"
+                        models="openai/gpt-5.4-nano"
+                        label="Connect Pollinations"
+                    ></polli-connect>
+                </div>
+            </div>
+        </header>
+
+        <main class="shell">
+            <section class="hero">
+                <div class="hero-copy">
+                    <p class="eyebrow">
+                        <span class="eyebrow-dot" aria-hidden="true"></span>
+                        One edition a day · Same questions for everyone
+                    </p>
+                    <h1>The <span>rarest</span> right answer wins.</h1>
+                    <p class="lede">
+                        Three open questions. Write the first valid answer that
+                        comes to mind — the fewer of our 60 neighbours who
+                        agree, the more points you score. A Pollinations model
+                        marks every answer.
+                    </p>
+                </div>
+
+                <aside class="edition-card" aria-label="Today's edition">
+                    <div class="edition-top">
+                        <div>
+                            <span class="card-kicker">Today's edition</span>
+                            <strong id="edition-label">—</strong>
+                        </div>
+                        <span class="edition-stamp" id="edition-number"
+                            >Day —</span
+                        >
+                    </div>
+                    <dl class="edition-stats">
+                        <div>
+                            <dt>Questions</dt>
+                            <dd>3</dd>
+                        </div>
+                        <div>
+                            <dt>Neighbours</dt>
+                            <dd>60</dd>
+                        </div>
+                        <div>
+                            <dt>Best score</dt>
+                            <dd>300</dd>
+                        </div>
+                    </dl>
+                    <div class="edition-reset">
+                        <span class="reset-dot" aria-hidden="true"></span>
+                        <span
+                            >Next edition in
+                            <span class="mono countdown-value" id="countdown"
+                                >--:--:--</span
+                            ></span
+                        >
+                    </div>
+                </aside>
+            </section>
+
+            <div id="reload-banner" class="reload-banner" hidden>
+                <span>A new daily edition is ready.</span>
+                <button type="button" id="reload-button">
+                    Reload for today's questions
+                </button>
+            </div>
+
+            <section
+                id="questions"
+                class="questions"
+                aria-label="Today's three questions"
+            ></section>
+
+            <section
+                id="summary"
+                class="summary"
+                aria-labelledby="summary-title"
+                hidden
+            >
+                <div class="summary-main">
+                    <div>
+                        <span class="summary-kicker">Today's scorecard</span>
+                        <h2 id="summary-title">The crowd has spoken.</h2>
+                        <p class="summary-blurb" id="summary-blurb"></p>
+                    </div>
+                    <div class="summary-score">
+                        <span class="score-number" id="summary-total">0</span>
+                        <span class="score-max">/ 300</span>
+                        <span class="score-tier" id="summary-tier">—</span>
+                    </div>
+                </div>
+                <ol class="summary-list" id="summary-list"></ol>
+                <div class="summary-actions">
+                    <button type="button" id="share-button" class="primary-btn">
+                        Copy today's score
+                    </button>
+                    <span id="share-status" class="share-status" role="status"
+                        >Share the same questions with a friend.</span
+                    >
+                </div>
+                <details class="share-details">
+                    <summary>Show the share text</summary>
+                    <pre id="share-preview"></pre>
+                </details>
+            </section>
+
+            <aside class="how-card" aria-label="How the daily panel works">
+                <span class="card-kicker">How the crowd works</span>
+                <p>
+                    Every UTC day picks the same three questions for every
+                    player. The 60 neighbours are a fixed simulated panel set
+                    for the day, not live players, so your answer gets the same
+                    crowd response as everyone else's. Invalid answers score
+                    zero and you can try a clearer answer up to three times.
+                </p>
+            </aside>
+        </main>
+
+        <footer class="footer">
+            <p>
+                Built for
+                <a
+                    href="https://github.com/pollinations/pollinations/issues/23934"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Pollinations quest #23934</a
+                >. No backend besides Pollinations; today's answers live in
+                this tab only.
+            </p>
+            <a
+                class="polli-badge"
+                href="https://pollinations.ai/?ref=badge"
+                target="_blank"
+                rel="noreferrer"
+            >
+                <img
+                    src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg"
+                    alt="Made with pollinations.ai"
+                    width="168"
+                    height="40"
+                />
+            </a>
+        </footer>
+    </body>
+</html>
